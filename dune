@@ -1,0 +1,7 @@
+; lib/dune
+(library
+ (name oppekepe_lib)
+ (modules ast lexer parser midi2)
+ (libraries str)
+ (preprocess (pps menhir))
+ (menhir (modules parser)))
