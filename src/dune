@@ -1,6 +1,7 @@
+
 (library
  (name oppekepe_lib)
- (modules ast lexer parser midi2 semantic toml_out)
- (libraries str)
- (preprocess (pps menhir))
- (menhir (modules parser)))
+ (modules ast lexer midi2 semantic toml_out)
+ (libraries str menhirLib)
+ (menhir
+  (modules parser)))
