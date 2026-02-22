@@ -1,0 +1,18 @@
+(* oppekepe.song — サンプル入力 *)
+
+TEMPO 160 KEY Dmin
+
+SECTION:
+  VERSE "権利幸福きらいな人に"
+  VERSE "自由湯をば飲ましたい"
+  CHANT oppekepe
+  VERSE "かたい上下かどとれて"
+  VERSE "マンテルズボンに人力車"
+  VERSE "いきな束髪ボンネット"
+  VERSE "貴女に紳士の扮装で"
+  VERSE "うわべの飾りはよけれども"
+  VERSE "政治の思想が欠乏だ"
+  VERSE "天地の真理がわからない"
+  VERSE "心に自由のたねをまけ"
+  CHANT oppekepe
+  END
