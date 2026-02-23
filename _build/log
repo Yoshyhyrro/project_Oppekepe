@@ -1,6 +1,6 @@
 # dune build
 # OCAMLPARAM: unset
-# Shared cache: enabled-except-user-rules
+# Shared cache: disabled
 # Shared cache location: /home/yoshyhyrro/.cache/dune/db
 # Workspace root: /mnt/c/Users/tyuuw/Document/project_Oppekepe
 # Auto-detected concurrency: 8
@@ -11,5 +11,13 @@
 #  ; merlin = true
 #  ; fdo_target_exe = None
 #  ; build_dir = In_build_dir "default"
+#  ; installed_env =
+#      map
+#        { "INSIDE_DUNE" :
+#            "/mnt/c/Users/tyuuw/Document/project_Oppekepe/_build/default"
+#        ; "OCAML_COLOR" : "always"
+#        ; "OPAMCOLOR" : "always"
+#        }
 #  ; instrument_with = []
 #  }
+$ /home/linuxbrew/.linuxbrew/bin/ocamlc.opt -config > /tmp/dune_703ebc_output
