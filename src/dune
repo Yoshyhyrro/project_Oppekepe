@@ -1,13 +1,10 @@
+(ocamllex
+ (modules lexer))
+
 (menhir
  (modules parser))
 
 (library
  (name oppekepe_lib)
  (modules ast lexer parser semantic generator toml_out midi2)
- (libraries str unix)
-)
-
-(rule
- (targets lexer.ml)
- (deps lexer.mll)
- (action (run ocamllex lexer.mll)))
+ (libraries str unix menhirLib))

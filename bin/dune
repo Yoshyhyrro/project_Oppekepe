@@ -1,4 +1,3 @@
 (executable
  (name main)
- (modules main)
- (libraries oppekepe_lib))
+ (libraries oppekepe_lib unix))
