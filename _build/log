@@ -1,4 +1,4 @@
-# dune exec bin/main.exe -- data/oppekepe.song --strict --smf
+# dune exec ./bin/main.exe -- --strict --all --out oppekepe_out data/oppekepe.song
 # OCAMLPARAM: unset
 # Shared cache: enabled-except-user-rules
 # Shared cache location: /home/yoshyhyrro/.cache/dune/db
@@ -13,4 +13,4 @@
 #  ; build_dir = In_build_dir "default"
 #  ; instrument_with = []
 #  }
-$ /home/yoshyhyrro/.opam/5.1.0/bin/ocamlc.opt -config > /tmp/dune_c760e5_output
+$ /home/yoshyhyrro/.opam/5.1.0/bin/ocamlc.opt -config > /tmp/dune_c16525_output

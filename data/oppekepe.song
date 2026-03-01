@@ -3,16 +3,44 @@
 TEMPO 160 KEY Dmin
 
 SECTION:
-  VERSE "権利幸福きらいな人に"
-  VERSE "自由湯をば飲ましたい"
+  VERSE "けんりこうふく"
   CHANT oppekepe
-  VERSE "かたい上下かどとれて"
-  VERSE "マンテルズボンに人力車"
-  VERSE "いきな束髪ボンネット"
-  VERSE "貴女に紳士の扮装で"
-  VERSE "うわべの飾りはよけれども"
-  VERSE "政治の思想が欠乏だ"
-  VERSE "天地の真理がわからない"
-  VERSE "心に自由のたねをまけ"
+  END
+
+SECTION:
+  VERSE "じゆうのゆめを"
+  END
+
+SECTION:
+  VERSE "かたいきまりを"
+  END
+
+SECTION:
+  VERSE "かどをとりたい"
+  END
+
+SECTION:
+  VERSE "ぼんねっとゆれ"
+  CHANT oppekepe
+  END
+
+SECTION:
+  VERSE "ふんそうきめて"
+  END
+
+SECTION:
+  VERSE "うわべかざりは"
+  END
+
+SECTION:
+  VERSE "せいじのしそう"
+  END
+
+SECTION:
+  VERSE "しんりをさがす"
+  END
+
+SECTION:
+  VERSE "こころにたねを"
   CHANT oppekepe
   END

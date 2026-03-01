@@ -3,6 +3,9 @@
 (** @canonical Oppekepe_lib.Ast *)
 module Ast = Oppekepe_lib__Ast
 
+(** @canonical Oppekepe_lib.Effects *)
+module Effects = Oppekepe_lib__Effects
+
 (** @canonical Oppekepe_lib.Generator *)
 module Generator = Oppekepe_lib__Generator
 
@@ -17,6 +20,9 @@ module Parser = Oppekepe_lib__Parser
 
 (** @canonical Oppekepe_lib.Semantic *)
 module Semantic = Oppekepe_lib__Semantic
+
+(** @canonical Oppekepe_lib.Semiring *)
+module Semiring = Oppekepe_lib__Semiring
 
 (** @canonical Oppekepe_lib.Toml_out *)
 module Toml_out = Oppekepe_lib__Toml_out

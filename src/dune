@@ -6,5 +6,5 @@
 
 (library
  (name oppekepe_lib)
- (modules ast lexer parser semantic generator toml_params toml_out midi2)
+ (modules ast lexer parser semantic semiring effects generator toml_params toml_out midi2)
  (libraries str unix))

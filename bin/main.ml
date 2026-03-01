@@ -21,7 +21,7 @@ oppekepe  .song → MIDI 2.0 / TOML
   --strict           Ryo制約エラーで停止
 |}
 
-let () =
+let main () =
   let smf_mode   = ref false in
   let toml_mode  = ref false in
   let all_mode   = ref false in
@@ -63,12 +63,22 @@ let () =
   Printf.printf "    tempo=%d key=%s sections=%d\n%!"
     song.Ast.tempo song.Ast.key (List.length song.Ast.sections);
 
+  (* 1.5. 半環収束チェック *)
+  Printf.printf "[1.5/4] 半環収束チェック...\n%!";
+  let s_res = Semiring.check_convergence song in
+  Effects.emit_semiring_result s_res;
+  (match s_res with
+   | Semiring.Saturated _ when !strict ->
+       failwith "--strict: semiring convergence check failed"
+   | _ -> ());
+
   (* 2. Ryo制約チェック *)
   Printf.printf "[2/4] Ryo制約チェック...\n%!";
   let sem = Semantic.check song in
-  Semantic.print_result sem;
+  Effects.emit_semantic_result sem;
   (match sem with
-   | Semantic.Errors _ when !strict -> exit 1
+     | Semantic.Errors _ when !strict ->
+       failwith "--strict: semantic check failed"
    | _ -> ());
 
   (* 3. TOMLパラメータ読み込み *)
@@ -107,3 +117,5 @@ let () =
     Midi2.write_to_alsa ~device:!alsa_dev perform;
 
   Printf.printf "完了\n%!"
+
+let () = Effects.run main
