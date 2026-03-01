@@ -1,1 +1,1 @@
-src/midi2.ml: Array Ast Buffer Bytes Char Int32 List Printf String Unix
+src/midi2.ml: Buffer Bytes Char Effect Float Fun Int32 List Printf Toml_params Unix

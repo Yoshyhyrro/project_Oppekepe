@@ -1,0 +1,17 @@
+[playback]
+tempo      = 160
+key        = "Dmin"
+instrument = "shamisen"
+velocity   = 90
+swing      = 0.000
+humanize   = 0.020
+
+[range]
+midi_lo = 50   # D3
+midi_hi = 86   # D6
+
+[[section]]
+index   = 0
+repeats = 1
+fade_out = false
+

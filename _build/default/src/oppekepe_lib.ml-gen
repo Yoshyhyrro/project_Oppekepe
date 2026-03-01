@@ -20,3 +20,6 @@ module Semantic = Oppekepe_lib__Semantic
 
 (** @canonical Oppekepe_lib.Toml_out *)
 module Toml_out = Oppekepe_lib__Toml_out
+
+(** @canonical Oppekepe_lib.Toml_params *)
+module Toml_params = Oppekepe_lib__Toml_params

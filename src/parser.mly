@@ -10,12 +10,14 @@ open Ast
 %token EOF
 
 %start <Ast.song> main
+%type <Ast.header> header
 
 %%
 
 main:
   | h = header; ss = sections; EOF
-      { { tempo    = h.tempo;
+            { let (h : Ast.header) = h in
+                { tempo    = h.tempo;
           key      = h.key;
           sections = ss } }
 
