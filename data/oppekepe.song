@@ -1,0 +1,46 @@
+(* oppekepe.song — サンプル入力 *)
+
+TEMPO 160 KEY Dmin
+
+SECTION:
+  VERSE "けんりこうふく"
+  CHANT oppekepe
+  END
+
+SECTION:
+  VERSE "じゆうのゆめを"
+  END
+
+SECTION:
+  VERSE "かたいきまりを"
+  END
+
+SECTION:
+  VERSE "かどをとりたい"
+  END
+
+SECTION:
+  VERSE "ぼんねっとゆれ"
+  CHANT oppekepe
+  END
+
+SECTION:
+  VERSE "ふんそうきめて"
+  END
+
+SECTION:
+  VERSE "うわべかざりは"
+  END
+
+SECTION:
+  VERSE "せいじのしそう"
+  END
+
+SECTION:
+  VERSE "しんりをさがす"
+  END
+
+SECTION:
+  VERSE "こころにたねを"
+  CHANT oppekepe
+  END

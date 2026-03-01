@@ -1,0 +1,3 @@
+(executable
+ (name main)
+ (libraries oppekepe_lib unix))

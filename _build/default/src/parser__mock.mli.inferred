@@ -1,0 +1,20 @@
+type token =
+    VERSE
+  | TEMPO
+  | STRING of string
+  | SECTION
+  | KEY
+  | INT of int
+  | IDENT of string
+  | EOF
+  | END
+  | COLON
+  | CHANT
+val menhir_begin_marker : int
+val xv_sections : Ast.section list
+val xv_section : Ast.section
+val xv_phrases : Ast.section
+val xv_phrase : Ast.phrase
+val xv_main : Ast.song
+val xv_header : Ast.header
+val menhir_end_marker : int
