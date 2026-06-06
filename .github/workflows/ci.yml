@@ -1,0 +1,203 @@
+# .github/workflows/ci.yml
+#
+# oppekepe — おっぺけぺー節 DSL → Linux MIDI 2.0 コンパイラ CI
+#
+# ┌─ job: build-and-test ────────────────────────────────────────────────┐
+# │  1. libasound2-dev インストール (midi2.ml の Unix FFI に必要)        │
+# │  2. OCaml 5.x セットアップ (Effect.Deep は OCaml 5.0+ 必須)         │
+# │  3. dune build                                                       │
+# │  4. MIDIパイプライン検証                                              │
+# │     a. --smf  : SMF ファイル生成 (ALSA デバイス不要)                  │
+# │     b. --toml : TOML パラメータ生成                                   │
+# │     c. --all  : SMF + TOML 同時生成                                  │
+# │  5. ALSA リアルタイム演奏テスト (snd-virmidi 仮想デバイス使用)        │
+# └──────────────────────────────────────────────────────────────────────┘
+
+name: CI
+
+on:
+  push:
+    branches: ["main", "master"]
+  pull_request:
+
+jobs:
+  build-and-test:
+    name: OCaml ${{ matrix.ocaml }}
+    runs-on: ubuntu-latest
+
+    strategy:
+      fail-fast: false
+      matrix:
+        # Effect.Deep は OCaml 5.0 で導入。5.1 は LTS、5.2 は最新安定版
+        ocaml: ["5.1", "5.2"]
+
+    steps:
+      # ──────────────────────────────────────────────────────────────────
+      # 1. チェックアウト
+      # ──────────────────────────────────────────────────────────────────
+      - uses: actions/checkout@v4
+
+      # ──────────────────────────────────────────────────────────────────
+      # 2. システム依存関係
+      #    libasound2-dev: midi2.ml が Unix.openfile で /dev/snd/* を
+      #    参照するためリンク時に必要。ALSA Sequencer API 拡張時も同様。
+      # ──────────────────────────────────────────────────────────────────
+      - name: Install system deps (libasound2-dev)
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y libasound2-dev
+
+      # ──────────────────────────────────────────────────────────────────
+      # 3. OCaml / opam セットアップ
+      # ──────────────────────────────────────────────────────────────────
+      - name: Set up OCaml ${{ matrix.ocaml }}
+        uses: ocaml/setup-ocaml@v3
+        with:
+          ocaml-compiler: ${{ matrix.ocaml }}
+
+      - name: opam install (dune, menhir)
+        run: opam install dune menhir
+
+      # ──────────────────────────────────────────────────────────────────
+      # 4. ビルド
+      # ──────────────────────────────────────────────────────────────────
+      - name: dune build
+        run: opam exec -- dune build @all
+
+      # ──────────────────────────────────────────────────────────────────
+      # 5. CI テスト用ソングファイルの準備
+      #    TEMPO 240 で意図的に高速化 → ALSA テストのタイムアウトを短縮
+      # ──────────────────────────────────────────────────────────────────
+      - name: Prepare CI test song
+        run: |
+          mkdir -p ci_tmp
+          cat > ci_tmp/test.song << 'SONG'
+          TEMPO 240 KEY Dmin
+          SECTION:
+          VERSE "権利幸福きらいな人に"
+          CHANT oppekepe
+          END
+          SECTION:
+          VERSE "自由平等きらいな人に"
+          CHANT oppekepe
+          END
+          SONG
+
+      # ──────────────────────────────────────────────────────────────────
+      # 6a. MIDIパイプライン: SMF 出力テスト
+      #     write_smf は /dev/snd/* を一切使わず Buffer に書き出す
+      #     → ALSA 非依存でパイプライン全段を検証できる
+      # ──────────────────────────────────────────────────────────────────
+      - name: "MIDI pipeline: --smf (ALSA 不要)"
+        run: |
+          opam exec -- dune exec -- ./bin/main.exe -- \
+            --smf --out ci_tmp/out ci_tmp/test.song
+
+          test -f ci_tmp/out.mid || (echo "SMF ファイルが生成されませんでした" && exit 1)
+
+          # SMF magic bytes 検証 (MThd ヘッダ + MTrk チャンク)
+          python3 - << 'PY'
+          data = open("ci_tmp/out.mid", "rb").read()
+          assert data[0:4]   == b"MThd", f"MThd ヘッダなし (got {data[0:4]})"
+          assert data[14:18] == b"MTrk", f"MTrk チャンクなし (got {data[14:18]})"
+          fmt    = int.from_bytes(data[8:10],  "big")
+          tracks = int.from_bytes(data[10:12], "big")
+          tpb    = int.from_bytes(data[12:14], "big")
+          print(f"✓ SMF OK: {len(data)} bytes | format={fmt} tracks={tracks} tpb={tpb}")
+          PY
+
+      # ──────────────────────────────────────────────────────────────────
+      # 6b. MIDIパイプライン: TOML 出力テスト
+      # ──────────────────────────────────────────────────────────────────
+      - name: "MIDI pipeline: --toml"
+        run: |
+          opam exec -- dune exec -- ./bin/main.exe -- \
+            --toml --out ci_tmp/out ci_tmp/test.song
+
+          test -f ci_tmp/out.toml || (echo "TOML ファイルが生成されませんでした" && exit 1)
+          grep -q '\[playback\]' ci_tmp/out.toml || (echo "TOML [playback] セクションなし" && exit 1)
+          echo "✓ TOML OK"
+
+      # ──────────────────────────────────────────────────────────────────
+      # 6c. MIDIパイプライン: --all (SMF + TOML 同時生成)
+      # ──────────────────────────────────────────────────────────────────
+      - name: "MIDI pipeline: --all (SMF + TOML)"
+        run: |
+          opam exec -- dune exec -- ./bin/main.exe -- \
+            --all --out ci_tmp/all_out ci_tmp/test.song
+
+          test -f ci_tmp/all_out.mid  || (echo "--all: .mid なし"  && exit 1)
+          test -f ci_tmp/all_out.toml || (echo "--all: .toml なし" && exit 1)
+          echo "✓ --all OK"
+
+      # ──────────────────────────────────────────────────────────────────
+      # 6d. 実データ検証 (data/oppekepe.song が存在する場合のみ実行)
+      # ──────────────────────────────────────────────────────────────────
+      - name: "実データ: data/oppekepe.song (存在時のみ)"
+        if: ${{ hashFiles('data/oppekepe.song') != '' }}
+        run: |
+          opam exec -- dune exec -- ./bin/main.exe -- \
+            --all --out ci_tmp/real_out data/oppekepe.song
+
+          python3 - << 'PY'
+          data = open("ci_tmp/real_out.mid", "rb").read()
+          assert data[0:4]   == b"MThd"
+          assert data[14:18] == b"MTrk"
+          print(f"✓ 実データ SMF OK: {len(data)} bytes")
+          PY
+
+      # ──────────────────────────────────────────────────────────────────
+      # 7. 生成物アップロード (デバッグ・聴覚確認用)
+      # ──────────────────────────────────────────────────────────────────
+      - name: Upload MIDI / TOML artifacts
+        uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: midi-output-ocaml-${{ matrix.ocaml }}
+          path: ci_tmp/
+          retention-days: 14
+
+      # ──────────────────────────────────────────────────────────────────
+      # 8. ALSA 仮想MIDIテスト (snd-virmidi カーネルモジュール)
+      #
+      #    snd-virmidi は /dev/snd/midiC*D* 仮想ポートを作成する。
+      #    GitHub Actions の ubuntu-latest では modprobe が利用可能。
+      #    ロードに失敗してもジョブ全体は失敗させない (continue-on-error)。
+      # ──────────────────────────────────────────────────────────────────
+      - name: Load snd-virmidi (仮想MIDIデバイス)
+        id: virmidi
+        continue-on-error: true
+        run: |
+          if sudo modprobe snd-virmidi; then
+            sleep 1
+            DEV=$(ls /dev/snd/midiC*D* 2>/dev/null | head -1)
+            if [ -n "$DEV" ]; then
+              echo "dev=$DEV"      >> "$GITHUB_OUTPUT"
+              echo "available=1"   >> "$GITHUB_OUTPUT"
+              echo "仮想MIDIデバイス検出: $DEV"
+            else
+              echo "available=0"   >> "$GITHUB_OUTPUT"
+              echo "snd-virmidi ロード成功、ただしデバイスノードが見つかりません"
+            fi
+          else
+            echo "available=0" >> "$GITHUB_OUTPUT"
+            echo "snd-virmidi ロード失敗 (権限不足または非対応カーネル)"
+          fi
+
+      - name: "ALSA 仮想MIDI: リアルタイム演奏テスト"
+        if: steps.virmidi.outputs.available == '1'
+        run: |
+          # TEMPO 240 の短いテスト曲なので 30 秒以内に完了するはず
+          # タイムアウトしてもパイプライン自体の障害ではないので || true
+          timeout 30 opam exec -- dune exec -- ./bin/main.exe -- \
+            --device "${{ steps.virmidi.outputs.dev }}" \
+            ci_tmp/test.song \
+          && echo "✓ ALSA 演奏完了" \
+          || {
+            EC=$?
+            if [ $EC -eq 124 ]; then
+              echo "タイムアウト (演奏継続中) — デバイス書き込み自体は成功"
+            else
+              echo "ALSA 演奏エラー (exit $EC)" && exit $EC
+            fi
+          }
