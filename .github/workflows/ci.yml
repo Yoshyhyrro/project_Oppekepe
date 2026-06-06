@@ -17,7 +17,7 @@ name: CI
 
 on:
   push:
-    branches: ["main", "master"]
+    branches: ["feature/semiring"]
   pull_request:
 
 jobs:
